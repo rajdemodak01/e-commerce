@@ -1,0 +1,188 @@
+<main class="business-main">
+  <div class="business-page-heading business-top-heading">
+    <div>
+      <span class="eyebrow"><span class="eyebrow-dot"></span> SELLER WORKSPACE</span>
+      <h1>Business studio<span class="heading-period">.</span></h1>
+      <p>Manage your shop using the existing provider APIs.</p>
+    </div>
+    @if (business(); as store) {
+      <span class="business-status-pill"><span></span>{{ store.status }}</span>
+    }
+  </div>
+
+  @if (error()) { <div class="alert alert-error business-alert" role="alert">{{ error() }}</div> }
+  @if (success()) { <div class="business-success" role="status">{{ success() }}</div> }
+
+  @if (loading()) {
+    <div class="business-loading loading-state" role="status"><span class="loading-spinner"></span> Connecting to your shop…</div>
+  } @else if (businessMissing()) {
+    <section class="business-onboarding business-panel">
+      <span class="eyebrow">YOUR BUSINESS STARTS HERE</span>
+      <h2>Set up your shop</h2>
+      <p>We couldn’t find a business profile for this account yet. Add your business details to start managing your products and orders.</p>
+      @if (!businessFormOpen()) {
+        <button class="button button-dark" type="button" (click)="beginBusinessEdit()">Create business profile <span aria-hidden="true">↗</span></button>
+      } @else {
+        <form class="business-form" (ngSubmit)="saveBusiness()">
+          <div class="address-form-grid">
+            <label class="field"><span>Business name</span><input [(ngModel)]="businessForm.businessName" name="businessName" required maxlength="200" /></label>
+            <label class="field"><span>Contact email</span><input [(ngModel)]="businessForm.contactEmail" name="contactEmail" type="email" maxlength="255" /></label>
+            <label class="field"><span>Contact phone</span><input [(ngModel)]="businessForm.contactPhone" name="contactPhone" type="tel" maxlength="20" /></label>
+            <label class="field"><span>Status</span><input [(ngModel)]="businessForm.status" name="status" required maxlength="30" /></label>
+            <label class="field field-span"><span>About your shop</span><textarea [(ngModel)]="businessForm.description" name="description" rows="3"></textarea></label>
+            <label class="field field-span"><span>Address</span><input [(ngModel)]="businessForm.address" name="address" required maxlength="500" /></label>
+            <label class="field"><span>City</span><input [(ngModel)]="businessForm.city" name="city" required maxlength="100" /></label>
+            <label class="field"><span>State</span><input [(ngModel)]="businessForm.state" name="state" required maxlength="100" /></label>
+            <label class="field"><span>PIN code</span><input [(ngModel)]="businessForm.pinCode" name="pinCode" required maxlength="10" /></label>
+          </div>
+          <div class="form-actions"><button class="button button-outline" type="button" (click)="businessFormOpen.set(false)">Cancel</button><button class="button button-dark" type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Create shop' }}</button></div>
+        </form>
+      }
+    </section>
+  } @else if (business(); as store) {
+    <div class="business-preview-banner business-live-banner"><span class="preview-dot"></span><span><strong>Connected</strong> — products, orders, and shop details load from your backend.</span><button class="plain-link" type="button" (click)="loadWorkspace()">Refresh data ↻</button></div>
+    <div class="business-layout">
+      <aside class="business-sidebar">
+        <div class="business-store-badge">
+          <span class="store-avatar">{{ store.businessName.charAt(0).toUpperCase() }}</span>
+          <span><strong>{{ store.businessName }}</strong><small>{{ store.city }}, {{ store.state }}</small></span>
+          <span class="store-menu-dots" aria-hidden="true">···</span>
+        </div>
+        <span class="sidebar-label">YOUR BUSINESS</span>
+        <nav class="business-menu" aria-label="Business workspace">
+          <button type="button" [class.business-menu-active]="activeTab() === 'overview'" (click)="selectTab('overview')"><span>◫</span> Overview</button>
+          <button type="button" [class.business-menu-active]="activeTab() === 'products'" (click)="selectTab('products')"><span>▤</span> Products <span class="menu-count">{{ productCount() }}</span></button>
+          <button type="button" [class.business-menu-active]="activeTab() === 'orders'" (click)="selectTab('orders')"><span>▧</span> Orders <span class="menu-count">{{ orderCount() }}</span></button>
+          <button type="button" [class.business-menu-active]="activeTab() === 'store'" (click)="selectTab('store')"><span>⌂</span> Store profile</button>
+        </nav>
+        <div class="sidebar-help"><span class="help-spark">✳</span><strong>Built around<br />your business.</strong><p>Your changes are saved to the connected provider service.</p></div>
+        <button class="sidebar-back" type="button" (click)="controller.selectWorkspace('consumer')">← Back to shopper view</button>
+      </aside>
+
+      <section class="business-content">
+        @if (activeTab() === 'overview') {
+          <div class="business-page-heading">
+            <div><span class="eyebrow">YOUR BUSINESS AT A GLANCE</span><h2>{{ store.businessName }}<span class="heading-period">.</span></h2><p>{{ store.description || 'A quick view of your shop’s products and orders.' }}</p></div>
+            <button class="button button-dark" type="button" (click)="selectTab('products'); beginProductAdd()">＋ Add a product</button>
+          </div>
+          <div class="business-stats">
+            <article class="business-stat"><span class="stat-label">PRODUCTS <span>↗</span></span><strong>{{ productCount() }}</strong><small><span>In your catalog</span></small><div class="stat-sparkline sparkline-sales"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
+            <article class="business-stat"><span class="stat-label">ORDERS <span>↗</span></span><strong>{{ orderCount() }}</strong><small><span>Across your shop</span></small><div class="stat-sparkline sparkline-orders"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
+            <article class="business-stat"><span class="stat-label">LOW STOCK <span>↗</span></span><strong>{{ lowStockCount() }}</strong><small><span>Five or fewer in stock</span></small><div class="stat-sparkline sparkline-visits"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
+          </div>
+          <div class="business-panel">
+            <div class="panel-heading"><div><span class="eyebrow">LATEST ACTIVITY</span><h2>Recent orders</h2></div><button class="plain-link" type="button" (click)="selectTab('orders')">See all orders <span>↗</span></button></div>
+            @if (orders().length === 0) {
+              <div class="business-empty"><span class="empty-mark">▧</span><h3>No orders yet</h3><p>Orders placed for your products will appear here.</p></div>
+            } @else {
+              <div class="business-table-wrap"><table class="business-table"><thead><tr><th>ORDER</th><th>LAST UPDATED</th><th>PAYMENT</th><th>STATUS</th><th></th></tr></thead><tbody>
+                @for (order of orders().slice(0, 5); track order.id) {
+                  <tr><td class="order-id">#{{ order.id.slice(0, 8) }}</td><td>{{ formatDate(order.lastUpdatedAt) }}</td><td>{{ order.paymentStatus }}</td><td><span class="order-status">{{ order.orderStatus }}</span></td><td><button class="plain-link" type="button" (click)="openOrder(order)">Details ↗</button></td></tr>
+                }
+              </tbody></table></div>
+            }
+          </div>
+        } @else if (activeTab() === 'products') {
+          <div class="business-page-heading"><div><span class="eyebrow">YOUR CATALOG</span><h2>Products<span class="heading-period">.</span></h2><p>Products are managed through the existing provider product API.</p></div><button class="button button-dark" type="button" (click)="beginProductAdd()">＋ Add a product</button></div>
+          <form class="business-filter-form" (ngSubmit)="applyProductFilters()">
+            <label class="field"><span>Search products</span><input [ngModel]="productSearch()" (ngModelChange)="productSearch.set($event)" name="productSearch" placeholder="Product name" /></label>
+            <label class="field"><span>Category</span><select [ngModel]="productCategoryFilter()" (ngModelChange)="productCategoryFilter.set($event)" name="productCategory"><option value="">All categories</option>@for (category of categories(); track category.id) {<option [value]="category.id">{{ category.name }}</option>}</select></label>
+            <label class="field"><span>Sort by</span><select [ngModel]="productSort()" (ngModelChange)="productSort.set($event)" name="productSort"><option value="lastUpdatedAt">Recently updated</option><option value="name">Name</option><option value="price">Price</option><option value="stock">Stock</option></select></label>
+            <label class="field"><span>Direction</span><select [ngModel]="productSortDirection()" (ngModelChange)="productSortDirection.set($event)" name="productSortDirection"><option value="desc">Descending</option><option value="asc">Ascending</option></select></label>
+            <button class="button button-outline" type="submit">Apply filters</button>
+          </form>
+          @if (productFormOpen()) {
+            <form class="demo-product-form business-product-form" (ngSubmit)="saveProduct()">
+              <div class="panel-heading"><div><span class="eyebrow">{{ editingProductId() ? 'EDIT PRODUCT' : 'NEW LISTING' }}</span><h2>{{ editingProductId() ? 'Update your product' : 'Add a product' }}</h2></div><button type="button" class="icon-button" aria-label="Close form" (click)="productFormOpen.set(false)">×</button></div>
+              <div class="address-form-grid">
+                <label class="field"><span>Product name</span><input [(ngModel)]="productForm.name" name="productName" required maxlength="200" /></label>
+                <label class="field"><span>Category</span><select [(ngModel)]="productForm.categoryId" name="categoryId" required><option value="" disabled>Choose a category</option>@for (category of categories(); track category.id) {<option [value]="category.id">{{ category.name }}</option>}</select></label>
+                <label class="field field-span"><span>Description</span><textarea [(ngModel)]="productForm.description" name="description" rows="3"></textarea></label>
+                <label class="field"><span>Price (INR)</span><input [(ngModel)]="productForm.price" name="price" type="number" min="0.01" step="0.01" required /></label>
+                <label class="field"><span>Stock quantity</span><input [(ngModel)]="productForm.stock" name="stock" type="text" required maxlength="100" /></label>
+              </div>
+              @if (categories().length === 0) { <p class="form-hint">No categories are available. This backend has no category-management endpoint; the category API must contain at least one category to add a product.</p> }
+              <div class="form-actions"><button class="button button-outline" type="button" (click)="productFormOpen.set(false)">Cancel</button><button class="button button-dark" type="submit" [disabled]="saving() || categories().length === 0">{{ saving() ? 'Saving…' : editingProductId() ? 'Save changes' : 'Add product' }}</button></div>
+            </form>
+          }
+          <div class="business-panel"><div class="panel-heading"><div><span class="eyebrow">BACKEND CATALOG</span><h2>{{ productCount() }} products</h2></div>@if (productPages() > 0) { <span class="demo-data-tag">PAGE {{ productPage() + 1 }} OF {{ productPages() }}</span> }</div>
+            @if (products().length === 0) { <div class="business-empty"><span class="empty-mark">▤</span><h3>Your catalog is ready for its first listing</h3><p>Add a product and it will be saved through the provider API.</p></div> }
+            @else {
+              <div class="business-table-wrap"><table class="business-table"><thead><tr><th>PRODUCT</th><th>CATEGORY</th><th>INVENTORY</th><th>PRICE</th><th>UPDATED</th><th></th></tr></thead><tbody>
+                @for (product of products(); track product.id) {
+                  <tr><td class="product-cell"><span class="table-product-swatch">✳</span><span>{{ product.name }}<small class="product-description">{{ product.description || 'No description' }}</small></span></td><td>{{ product.categoryName }}</td><td><span class="order-status" [class.status-new]="stockTone(product.stock) === 'low'">{{ product.stock }} left</span></td><td class="table-price">{{ controller.formatPrice(product.price) }}</td><td>{{ formatDate(product.lastUpdatedAt) }}</td><td><div class="business-row-actions"><button type="button" class="plain-link" (click)="beginProductEdit(product)">Edit</button><button type="button" class="remove-button" (click)="deleteProduct(product)">Delete</button></div></td></tr>
+                }
+              </tbody></table></div>
+            }
+            @if (productPages() > 1) {
+              <nav class="business-pagination" aria-label="Product pages">
+                <button class="button button-outline" type="button" [disabled]="productPage() === 0" (click)="goToProductPage(productPage() - 1)">← Previous</button>
+                <span>Page {{ productPage() + 1 }} of {{ productPages() }}</span>
+                <button class="button button-outline" type="button" [disabled]="productPage() + 1 >= productPages()" (click)="goToProductPage(productPage() + 1)">Next →</button>
+              </nav>
+            }
+          </div>
+        } @else if (activeTab() === 'orders') {
+          <div class="business-page-heading"><div><span class="eyebrow">YOUR SHOP, IN MOTION</span><h2>Orders<span class="heading-period">.</span></h2><p>Review order status and fulfillment details from the backend.</p></div></div>
+          <form class="business-filter-form order-filter-form" (ngSubmit)="applyOrderFilters()">
+            <label class="field"><span>Status</span><input [ngModel]="orderStatusFilter()" (ngModelChange)="orderStatusFilter.set($event)" name="orderStatusFilter" placeholder="Any status" /></label>
+            <label class="field"><span>Updated after</span><input [ngModel]="orderStartDate()" (ngModelChange)="orderStartDate.set($event)" name="orderStartDate" type="datetime-local" /></label>
+            <label class="field"><span>Updated before</span><input [ngModel]="orderEndDate()" (ngModelChange)="orderEndDate.set($event)" name="orderEndDate" type="datetime-local" /></label>
+            <button class="button button-outline" type="submit">Filter orders</button>
+          </form>
+          <div class="business-panel"><div class="panel-heading"><div><span class="eyebrow">PROVIDER ORDERS API</span><h2>{{ orderCount() }} orders</h2></div>@if (orderPages() > 0) { <span class="demo-data-tag">PAGE {{ orderPage() + 1 }} OF {{ orderPages() }}</span> }</div>
+            @if (orders().length === 0) { <div class="business-empty"><span class="empty-mark">▧</span><h3>No orders yet</h3><p>When customers order your products, they’ll show up here.</p></div> }
+            @else { <div class="business-table-wrap"><table class="business-table"><thead><tr><th>ORDER</th><th>LAST UPDATED</th><th>PAYMENT</th><th>STATUS</th><th></th></tr></thead><tbody>
+              @for (order of orders(); track order.id) {
+                <tr><td class="order-id">#{{ order.id }}</td><td>{{ formatDate(order.lastUpdatedAt) }}</td><td>{{ order.paymentStatus }}</td><td><span class="order-status">{{ order.orderStatus }}</span></td><td><button class="plain-link" type="button" (click)="openOrder(order)">View / update</button></td></tr>
+              }
+            </tbody></table></div> }
+            @if (orderPages() > 1) {
+              <nav class="business-pagination" aria-label="Order pages">
+                <button class="button button-outline" type="button" [disabled]="orderPage() === 0" (click)="goToOrderPage(orderPage() - 1)">← Previous</button>
+                <span>Page {{ orderPage() + 1 }} of {{ orderPages() }}</span>
+                <button class="button button-outline" type="button" [disabled]="orderPage() + 1 >= orderPages()" (click)="goToOrderPage(orderPage() + 1)">Next →</button>
+              </nav>
+            }
+          </div>
+          @if (selectedOrder(); as order) {
+            <section class="business-panel order-details-panel">
+              <div class="panel-heading"><div><span class="eyebrow">ORDER DETAILS</span><h2>#{{ order.id }}</h2></div><button class="icon-button" type="button" aria-label="Close order details" (click)="selectedOrder.set(null)">×</button></div>
+              <div class="order-detail-facts"><span><small>PAYMENT</small><strong>{{ order.paymentStatus }} · {{ order.paymentMethod }}</strong></span><span><small>ORDER TOTAL</small><strong>{{ controller.formatPrice(order.totalAmount) }}</strong></span></div>
+              <div class="business-table-wrap"><table class="business-table"><thead><tr><th>ITEM</th><th>QUANTITY</th><th>UNIT PRICE</th><th>TOTAL</th></tr></thead><tbody>@for (item of order.items; track item.productId) {<tr><td>{{ item.productName }}</td><td>{{ item.quantity }}</td><td>{{ controller.formatPrice(item.unitPrice) }}</td><td class="table-price">{{ controller.formatPrice(item.totalPrice) }}</td></tr>}</tbody></table></div>
+              @if (order.deliveryAddress; as address) { <div class="order-delivery"><span class="eyebrow">DELIVER TO</span><p><strong>{{ address.fullName }}</strong><br />{{ address.address }}, {{ address.city }}, {{ address.state }} {{ address.pinCode }}<br />{{ address.phone }}</p></div> }
+              <form class="order-status-form" (ngSubmit)="saveOrderStatus()"><label class="field"><span>Order status</span><input [(ngModel)]="orderStatusDraft" name="orderStatus" maxlength="30" required /></label><button class="button button-dark" type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Update status' }}</button></form>
+            </section>
+          }
+        } @else {
+          <div class="business-page-heading"><div><span class="eyebrow">YOUR LITTLE CORNER</span><h2>Store profile<span class="heading-period">.</span></h2><p>Your shop details are saved to the business profile API.</p></div><button class="button button-outline" type="button" (click)="beginBusinessEdit()">Edit details</button></div>
+          @if (businessFormOpen()) {
+            <form class="business-panel business-form" (ngSubmit)="saveBusiness()">
+              <div class="address-form-grid">
+                <label class="field"><span>Business name</span><input [(ngModel)]="businessForm.businessName" name="businessName" required maxlength="200" /></label>
+                <label class="field"><span>Status</span><input [(ngModel)]="businessForm.status" name="status" required maxlength="30" /></label>
+                <label class="field"><span>Contact email</span><input [(ngModel)]="businessForm.contactEmail" name="contactEmail" type="email" maxlength="255" /></label>
+                <label class="field"><span>Contact phone</span><input [(ngModel)]="businessForm.contactPhone" name="contactPhone" type="tel" maxlength="20" /></label>
+                <label class="field field-span"><span>Description</span><textarea [(ngModel)]="businessForm.description" name="description" rows="3"></textarea></label>
+                <label class="field field-span"><span>Address</span><input [(ngModel)]="businessForm.address" name="address" required maxlength="500" /></label>
+                <label class="field"><span>City</span><input [(ngModel)]="businessForm.city" name="city" required maxlength="100" /></label>
+                <label class="field"><span>State</span><input [(ngModel)]="businessForm.state" name="state" required maxlength="100" /></label>
+                <label class="field"><span>PIN code</span><input [(ngModel)]="businessForm.pinCode" name="pinCode" required maxlength="10" /></label>
+              </div>
+              <div class="form-actions"><button class="button button-outline" type="button" (click)="businessFormOpen.set(false)">Cancel</button><button class="button button-dark" type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save shop details' }}</button></div>
+            </form>
+          } @else {
+            <article class="store-profile-preview"><div class="profile-cover"><span>{{ store.businessName.toUpperCase() }}</span><span class="profile-cover-spark">✳</span></div><div class="profile-brand-row"><span class="profile-brand-avatar">{{ store.businessName.charAt(0).toUpperCase() }}</span><div><h2>{{ store.businessName }}</h2><p>{{ store.description || 'Add a description to tell customers about your business.' }}</p></div></div><div class="profile-meta"><span><small>SHOP STATUS</small><strong>{{ store.status }}</strong></span><span><small>LOCATION</small><strong>{{ store.city }}, {{ store.state }} {{ store.pinCode }}</strong></span><span><small>CONTACT</small><strong>{{ store.contactEmail || store.contactPhone || 'Not provided' }}</strong></span></div></article>
+          }
+        }
+      </section>
+    </div>
+  } @else {
+    <section class="business-panel business-empty business-unavailable">
+      <span class="empty-mark">↻</span>
+      <h3>We couldn’t load your business workspace</h3>
+      <p>Check that Identity, Consumer, and the provider backend are running, then retry.</p>
+      <button class="button button-outline" type="button" (click)="loadWorkspace()">Try again</button>
+    </section>
+  }
+</main>

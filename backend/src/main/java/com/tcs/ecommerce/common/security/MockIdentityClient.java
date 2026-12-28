@@ -19,8 +19,6 @@ public class MockIdentityClient {
     }
 
     public AuthenticatedUser getCurrentUser(String token) {
-        System.out.println("The token is " + token);
-
         return restClient.get()
                 .uri("/api/identity/me")
                 .header(HttpHeaders.AUTHORIZATION, token)
