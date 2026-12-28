@@ -17,6 +17,13 @@ node_modules/
 # Angular build output
 dist/
 
+# Gradle caches and build output
+.gradle/
+build/
+
+# Local IntelliJ run configurations
+.run/
+
 # Environment files
 .env
 .env.*
