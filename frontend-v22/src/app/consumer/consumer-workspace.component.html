@@ -1,0 +1,213 @@
+@if (controller.activeTab() === 'shop') {
+  <main class="store-main">
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> THE GOOD FINDS EDIT</span>
+        <h1>Little things.<br /><em>Better days.</em></h1>
+        <p>Useful, beautiful, made-to-last pieces for the life you’re living right now.</p>
+        <button class="button button-dark hero-button" type="button" (click)="controller.applySearch()">Explore the collection <span aria-hidden="true">↓</span></button>
+        <div class="hero-footnote"><span class="hero-star">✳</span> Thoughtfully picked, never overwhelming.</div>
+      </div>
+      <div class="hero-art" aria-label="A quiet still-life in warm natural colors">
+        <div class="hero-sun"></div><div class="hero-arch"></div><div class="hero-vase"><span></span></div>
+        <div class="hero-stem stem-one"></div><div class="hero-stem stem-two"></div>
+        <div class="hero-leaf leaf-one"></div><div class="hero-leaf leaf-two"></div><div class="hero-leaf leaf-three"></div>
+        <div class="hero-art-caption">Objects for<br />slow mornings</div><div class="hero-art-index">M — 01</div>
+      </div>
+      <div class="hero-side-note" aria-hidden="true">THE EVERYDAY, ELEVATED</div>
+    </section>
+
+    <section class="promise-strip" aria-label="Our shopping promise">
+      <article><span>✳</span><div><strong>Made with intention</strong><small>Thoughtful pieces, not more clutter.</small></div></article>
+      <article><span>⌂</span><div><strong>Independent makers</strong><small>Discover the people behind the work.</small></div></article>
+      <article><span>♡</span><div><strong>For your everyday</strong><small>Useful things that feel a little special.</small></div></article>
+    </section>
+
+    <section class="editorial-band">
+      <div><span class="eyebrow">A SMALLER, BETTER WAY TO SHOP</span><h2>Find things that<br /><em>feel like you.</em></h2></div>
+      <p>From slow mornings to everyday errands, discover considered finds from makers who care about the details.</p>
+      <span class="editorial-mark" aria-hidden="true">m.</span>
+    </section>
+
+    <section class="catalog-section" aria-labelledby="catalog-title">
+      <div class="section-heading">
+        <div><span class="eyebrow">A THOUGHTFUL LITTLE COLLECTION</span><h2 id="catalog-title">Find your <em>favorite.</em></h2></div>
+        <form class="search-form" (ngSubmit)="controller.applySearch()">
+          <label class="search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" /></svg>
+            <input [ngModel]="controller.searchText()" (ngModelChange)="controller.searchText.set($event)" name="search" placeholder="Search the collection" aria-label="Search products" />
+          </label>
+          <button class="search-submit" type="submit">Search</button>
+        </form>
+      </div>
+      <div class="catalog-toolbar">
+        <div class="category-list" aria-label="Filter by category">
+          <button class="category-chip" type="button" [class.chip-active]="controller.selectedCategory() === null" (click)="controller.selectCategory(null)">Everything</button>
+          @for (category of controller.categories(); track category.id) {
+            <button class="category-chip" type="button" [class.chip-active]="controller.selectedCategory() === category.id" (click)="controller.selectCategory(category.id)">{{ category.name }}</button>
+          }
+        </div>
+        <span class="result-count">{{ controller.products().length }} {{ controller.products().length === 1 ? 'find' : 'finds' }}</span>
+      </div>
+      @if (controller.loading()) {
+        <div class="loading-state" role="status"><span class="loading-spinner"></span> Finding the good things…</div>
+      } @else if (controller.products().length === 0) {
+        <div class="empty-state">
+          <div class="empty-mark">✳</div><h3>Nothing on the shelf just yet.</h3>
+          <p>Try a different search, or check back when the next good thing arrives.</p>
+          @if (controller.searchText() || controller.selectedCategory()) {
+            <button class="button button-outline" type="button" (click)="controller.searchText.set(''); controller.selectCategory(null)">Clear filters</button>
+          }
+        </div>
+      } @else {
+        <div class="product-grid">
+          @for (product of controller.products(); track product.id; let i = $index) {
+            <article class="product-card">
+              <div class="product-art" [class.art-sage]="i % 4 === 0" [class.art-rose]="i % 4 === 1" [class.art-blue]="i % 4 === 2" [class.art-cream]="i % 4 === 3">
+                <span class="product-number">M—{{ (i + 1).toString().padStart(2, '0') }}</span><span class="product-spark" aria-hidden="true">✳</span>
+                <div class="product-object" aria-hidden="true"><span></span></div><span class="product-art-caption">made for<br />the everyday</span>
+              </div>
+              <div class="product-info">
+                <span class="product-category">{{ product.category || 'CURATED FIND' }}{{ product.isPreview ? ' · PREVIEW ITEM' : '' }}</span>
+                <div class="product-name-row"><h3>{{ product.name }}</h3><span class="product-price">{{ controller.formatPrice(product.price) }}</span></div>
+                <p class="product-description">{{ product.description || 'A considered find for everyday living.' }}</p>
+                <div class="product-card-footer">
+                  <span class="availability"><span class="availability-dot"></span>{{ controller.stockLabel(product.stock) }}</span>
+                  @if (product.isPreview) {
+                    <span class="preview-only-tag">Preview only</span>
+                  } @else {
+                    <button class="add-to-bag-button" type="button" [disabled]="controller.availableStock(product) < 1" (click)="controller.addToCart(product)">
+                      {{ controller.availableStock(product) < 1 ? 'Out of stock' : 'Add to bag' }}
+                    </button>
+                  }
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+    <section class="closing-note"><span class="closing-star">✳</span><p>Less scrolling. More <em>finding your thing.</em></p><span class="closing-caption">GOOD THINGS LIVE HERE</span></section>
+  </main>
+} @else if (controller.activeTab() === 'addresses') {
+  <main class="addresses-main">
+    <section class="addresses-intro"><span class="eyebrow"><span class="eyebrow-dot"></span> YOUR LITTLE CORNER</span><h1>Places that<br /><em>feel like yours.</em></h1><p>Keep your delivery details close. Your addresses are private to your account.</p></section>
+    <section class="address-list-section" aria-labelledby="address-title">
+      <div class="address-heading"><div><span class="eyebrow">DELIVERY DETAILS</span><h2 id="address-title">Your addresses<span class="heading-period">.</span></h2></div><button class="button button-dark" type="button" (click)="controller.beginAddress()">＋ Add an address</button></div>
+      @if (controller.addressFormOpen()) {
+        <form class="address-form" (ngSubmit)="controller.saveAddress()">
+          <div class="address-form-heading"><div><span class="eyebrow">A FEW DETAILS</span><h3>Where should we send it?</h3></div><button class="icon-button" type="button" aria-label="Close address form" (click)="controller.cancelAddress()">×</button></div>
+          <div class="address-form-grid">
+            <label class="field"><span>Full name</span><input [(ngModel)]="controller.addressForm.fullName" name="fullName" autocomplete="name" required maxlength="150" /></label>
+            <label class="field"><span>Phone</span><input [(ngModel)]="controller.addressForm.phone" name="phone" type="tel" autocomplete="tel" required maxlength="20" /></label>
+            <label class="field field-span"><span>Street address</span><input [(ngModel)]="controller.addressForm.address" name="address" autocomplete="street-address" required maxlength="500" /></label>
+            <label class="field"><span>City</span><input [(ngModel)]="controller.addressForm.city" name="city" autocomplete="address-level2" required maxlength="100" /></label>
+            <label class="field"><span>State</span><input [(ngModel)]="controller.addressForm.state" name="state" autocomplete="address-level1" required maxlength="100" /></label>
+            <label class="field"><span>PIN code</span><input [(ngModel)]="controller.addressForm.pinCode" name="pinCode" autocomplete="postal-code" required maxlength="10" /></label>
+          </div>
+          <label class="check-field"><input [(ngModel)]="controller.addressForm.isDefault" name="isDefault" type="checkbox" /><span>Make this my default address</span></label>
+          <div class="form-actions"><button class="button button-outline" type="button" (click)="controller.cancelAddress()">Cancel</button><button class="button button-dark" type="submit" [disabled]="controller.savingAddress()">{{ controller.savingAddress() ? 'Saving…' : 'Save address' }}</button></div>
+        </form>
+      }
+      @if (controller.loading()) {
+        <div class="loading-state" role="status"><span class="loading-spinner"></span> Gathering your details…</div>
+      } @else if (controller.addresses().length === 0 && !controller.addressFormOpen()) {
+        <div class="empty-state address-empty"><div class="empty-mark">⌂</div><h3>No saved addresses yet.</h3><p>Add a delivery address and we’ll keep it here for next time.</p><button class="button button-outline" type="button" (click)="controller.beginAddress()">Add your first address</button></div>
+      } @else {
+        <div class="address-grid">
+          @for (address of controller.addresses(); track address.id) {
+            <article class="address-card"><div class="address-card-top"><span class="address-icon" aria-hidden="true">⌂</span>@if (address.isDefault) { <span class="default-pill">DEFAULT</span> }</div><h3>{{ address.fullName }}</h3><p>{{ address.address }}<br />{{ address.city }}, {{ address.state }} {{ address.pinCode }}</p><div class="address-card-bottom"><span>{{ address.phone }}</span><button class="remove-button" type="button" (click)="controller.deleteAddress(address)">Remove</button></div></article>
+          }
+        </div>
+      }
+    </section>
+  </main>
+} @else if (controller.activeTab() === 'cart') {
+  <main class="cart-main">
+    @if (controller.orderConfirmation(); as placedOrders) {
+      <section class="cart-confirmation">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> THANK YOU</span>
+        <h1>Your order is<br /><em>on its way.</em></h1>
+        <p>Payment is due in cash when your order is delivered.</p>
+        <div class="receipt-list">
+          @for (order of placedOrders; track order.id) {
+            <article class="receipt-row">
+              <span>Order <strong>#{{ order.id.slice(0, 8) }}</strong></span>
+              <span>{{ controller.formatPrice(order.totalAmount) }}</span>
+              <small>{{ order.orderStatus }} · {{ order.paymentStatus }}</small>
+            </article>
+          }
+        </div>
+        <button class="button button-dark" type="button" (click)="controller.openShop()">Continue shopping <span aria-hidden="true">↗</span></button>
+      </section>
+    } @else if (controller.cart().length === 0) {
+      <section class="empty-state cart-empty">
+        <div class="empty-mark">♡</div><h3>Your bag is taking a little break.</h3>
+        <p>Find something lovely and add it here when you’re ready.</p>
+        <button class="button button-dark" type="button" (click)="controller.openShop()">Explore the collection <span aria-hidden="true">↗</span></button>
+      </section>
+    } @else {
+      <section class="cart-heading">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> YOUR LITTLE CORNER</span>
+        <h1>Your bag<span class="heading-period">.</span></h1>
+        <p>Review your finds and choose where they should go.</p>
+      </section>
+      <div class="checkout-layout">
+        <section class="cart-lines" aria-label="Items in your bag">
+          @for (line of controller.cart(); track line.product.id) {
+            <article class="cart-line">
+              <div class="cart-line-art"><span>m.</span></div>
+              <div class="cart-line-info">
+                <span class="product-category">{{ line.product.category || 'CURATED FIND' }}</span>
+                <h2>{{ line.product.name }}</h2>
+                <p>{{ controller.formatPrice(line.product.price) }} each</p>
+                <div class="quantity-controls" [attr.aria-label]="'Quantity for ' + line.product.name">
+                  <button type="button" [attr.aria-label]="'Decrease ' + line.product.name + ' quantity'" (click)="controller.adjustCartQuantity(line.product, -1)">−</button>
+                  <span>{{ line.quantity }}</span>
+                  <button type="button" [disabled]="line.quantity >= controller.availableStock(line.product)" [attr.aria-label]="'Increase ' + line.product.name + ' quantity'" (click)="controller.adjustCartQuantity(line.product, 1)">＋</button>
+                  <button class="cart-remove" type="button" (click)="controller.removeFromCart(line.product.id)">Remove</button>
+                </div>
+              </div>
+              <strong class="cart-line-total">{{ controller.formatPrice(line.product.price * line.quantity) }}</strong>
+            </article>
+          }
+        </section>
+        <form class="checkout-card" (ngSubmit)="controller.placeOrder()">
+          <span class="eyebrow">CHECKOUT</span>
+          <h2>A few final details.</h2>
+          <label class="field"><span>Delivery address</span>
+            <select [ngModel]="controller.selectedCheckoutAddressId()" (ngModelChange)="controller.selectedCheckoutAddressId.set($event)" name="deliveryAddress" required>
+              <option value="" disabled>Choose a saved address</option>
+              @for (address of controller.addresses(); track address.id) {
+                <option [value]="address.id">{{ address.fullName }} · {{ address.city }}{{ address.isDefault ? ' · Default' : '' }}</option>
+              }
+            </select>
+          </label>
+          @if (controller.addresses().length === 0) {
+            <p class="checkout-hint">Add a delivery address before placing your order.</p>
+            <button class="button button-outline button-wide" type="button" (click)="controller.openAddresses()">Add delivery address</button>
+          }
+          <div class="checkout-summary"><span>{{ controller.cartItemCount() }} {{ controller.cartItemCount() === 1 ? 'item' : 'items' }}</span><strong>{{ controller.formatPrice(controller.cartTotal()) }}</strong></div>
+          <div class="checkout-payment"><span>Payment method</span><strong>Cash on delivery</strong><small>Pay in cash when your order arrives.</small></div>
+          <button class="button button-dark button-wide checkout-submit" type="submit" [disabled]="controller.placingOrder() || controller.addresses().length === 0 || !controller.selectedCheckoutAddressId()">
+            {{ controller.placingOrder() ? 'Placing your order…' : 'Place order · ' + controller.formatPrice(controller.cartTotal()) }}
+          </button>
+          <p class="checkout-terms">Your order is sent to the shop and can’t be cancelled from this screen.</p>
+        </form>
+      </div>
+    }
+  </main>
+} @else {
+  <main class="profile-main">
+    <section class="addresses-intro"><span class="eyebrow"><span class="eyebrow-dot"></span> YOUR ACCOUNT</span><h1>A little more<br /><em>about you.</em></h1><p>Your profile is managed securely by Identity Service.</p></section>
+    @if (controller.loading()) {
+      <div class="loading-state" role="status"><span class="loading-spinner"></span> Loading your profile…</div>
+    } @else if (controller.profile(); as consumerProfile) {
+      <section class="profile-details" aria-labelledby="profile-title">
+        <div class="profile-details-heading"><span class="profile-avatar-large">{{ consumerProfile.user.firstName.charAt(0) }}{{ consumerProfile.user.lastName.charAt(0) }}</span><div><span class="eyebrow">CONSUMER ACCOUNT</span><h2 id="profile-title">{{ consumerProfile.user.firstName }} {{ consumerProfile.user.lastName }}</h2><p>{{ consumerProfile.user.email }}</p></div><span class="account-status"><span></span>{{ consumerProfile.user.accountStatus }}</span></div>
+        <div class="profile-facts"><article><span>FIRST NAME</span><strong>{{ consumerProfile.user.firstName }}</strong></article><article><span>LAST NAME</span><strong>{{ consumerProfile.user.lastName }}</strong></article><article><span>EMAIL ADDRESS</span><strong>{{ consumerProfile.user.email }}</strong></article><article><span>ACCOUNT TYPE</span><strong>{{ consumerProfile.user.roles.join(', ') }}</strong></article><article><span>SAVED ADDRESSES</span><strong>{{ consumerProfile.addresses.length }}</strong></article></div>
+        <div class="profile-details-footer"><p>Need to update a delivery address?</p><button class="button button-outline" type="button" (click)="controller.openAddresses()">Manage addresses <span aria-hidden="true">↗</span></button></div>
+      </section>
+    }
+  </main>
+}
